@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
+    <meta content="black" name="theme-color">
+    <style>
+      html {
+        background-color: black;
+        color: white;
+        font: 400 18px/1.5 system-ui, sans-serif;
+      }
+      body {
+        display: grid;
+        gap: 1rem;
+        place-content: center;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 1rem;
+        box-sizing: border-box;
+        text-align: center;
+      }
+      button {
+        padding: 0.5rem 1.5rem;
+        border: 0;
+        border-radius: 999px;
+        font: inherit;
+      }
+    </style>
+    <title>server-ticket</title>
+    <!-- The Arcadible SDK, as the global arcadible. -->
+    <script src="/arcadible/lib/sdk.v1.js"></script>
+  </head>
+  <body>
+    <p id="status"></p>
+    <button id="visit" type="button">Visit your server</button>
+    <script src="./main.js" type="module"></script>
+  </body>
+</html>

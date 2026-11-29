@@ -1,0 +1,8 @@
+{
+  "name": "wires-match",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@arcadible/function-sdk": "1.7.0"
+  }
+}

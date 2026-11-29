@@ -1,0 +1,49 @@
+name: Check
+
+# Every recipe validates, builds, and packs with the latest arc: on every
+# push, and weekly, so a CLI release that breaks one is caught.
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global arcadible@latest
+      - name: Check each recipe
+        run: |
+          failed=""
+          for dir in */; do
+            recipe="${dir%/}"
+            echo "::group::$recipe"
+            # arc init gives the recipe an id, as it does when copying one.
+            if ! (
+              cd "$recipe" &&
+                { [ ! -f package-lock.json ] || npm ci; } &&
+                arc init -y &&
+                arc validate &&
+                arc build &&
+                arc pack --output "$RUNNER_TEMP/$recipe.zip"
+            ); then
+              failed="$failed $recipe"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::Failed:$failed"
+            exit 1
+          fi
