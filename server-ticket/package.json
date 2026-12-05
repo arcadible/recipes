@@ -6,6 +6,6 @@
     "server": "node server/index.js"
   },
   "dependencies": {
-    "@arcadible/server-sdk": "1.7.0"
+    "@arcadible/server-sdk": "1.7.4"
   }
 }
