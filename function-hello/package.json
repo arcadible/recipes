@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@arcadible/function-sdk": "1.7.5"
+    "@arcadible/function-sdk": "1.7.6"
   }
 }
