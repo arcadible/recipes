@@ -4,32 +4,34 @@
 // Also: nothing. The SDK is the hosted script, in index.html.
 
 const status = document.getElementById("status");
-let audio = null; // the AudioContext, made on the first tap
 let paused = false;
 
 await arcadible.init({ splash: true });
 
-// Browsers start audio only from the player's own tap, click, or key.
-// https://developer.arcadible.com/build/best-practices
-addEventListener("pointerdown", play);
+// The Arcadible app plays this at once. A browser holds it, silent and at its
+// first note, until the player's first tap, click, or key.
+const audio = new AudioContext();
+const music = audio.createBufferSource();
+music.buffer = tune(audio);
+music.loop = true;
+music.connect(audio.destination);
+music.start();
+
+// pointerup, not pointerdown: a finger counts as it lifts, not as it presses.
+// Every time, not once: a finger held down or dragged may not count, and
+// Safari can stop the audio itself, such as for a call.
+// https://developer.arcadible.com/build/best-practices#make-the-first-touch-part-of-the-game
+addEventListener("pointerup", play);
 addEventListener("keydown", play);
 
 function play() {
-  if (paused) return;
-  if (audio) {
-    // Safari can stop the audio itself, such as for a call: a tap starts it
-    // again.
-    audio.resume();
-    return;
-  }
-  audio = new AudioContext();
-  const music = audio.createBufferSource();
-  music.buffer = tune(audio);
-  music.loop = true;
-  music.connect(audio.destination);
-  music.start();
-  status.textContent = "Playing. Switch tabs, and it stops.";
+  if (!paused) audio.resume();
 }
+
+audio.addEventListener("statechange", () => {
+  if (audio.state !== "running") return;
+  status.textContent = "Playing. Switch tabs, and it stops.";
+});
 
 // Arcadible pauses the game when it's hidden, covered, or closing. It can't
 // mute the game itself: suspending the AudioContext stops every sound in it,
@@ -37,11 +39,11 @@ function play() {
 // https://developer.arcadible.com/build/pausing#pause
 arcadible.on("pause", () => {
   paused = true;
-  audio?.suspend();
+  audio.suspend();
 });
 arcadible.on("resume", () => {
   paused = false;
-  audio?.resume();
+  audio.resume();
 });
 
 // A tune to loop, made here so the recipe needs no files: an arpeggio.
