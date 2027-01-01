@@ -42,7 +42,7 @@ function show() {
   invite.hidden = !board.waiting;
 }
 
-// Draw a board once: an announcement carries its revision.
+// Draw a board once: an answer and an announcement carry its revision.
 function take(next, at) {
   if (at <= revision) return;
   revision = at;
@@ -94,11 +94,19 @@ invite.addEventListener("click", () => {
 cells.forEach((cell, i) =>
   cell.addEventListener("click", async () => {
     try {
-      await ask("/move", { match, move: i });
+      const moved = await ask("/move", { match, move: i });
+      take(moved.board, moved.revision);
     } catch (err) {
       status.textContent = `Not that one (${err?.code})`;
     }
   }),
 );
+
+// An announcement can be refused, or lost, so while it waits for the other
+// player, the game reads the board now and then.
+setInterval(() => {
+  if (!board || board.winner !== null) return;
+  if (board.waiting || board.turn !== seat) refresh().catch(() => {});
+}, 30_000);
 
 await arcadible.splash.hide();

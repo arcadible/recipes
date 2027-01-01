@@ -129,7 +129,12 @@ export default {
         return answer({ code: seated ? "full" : "try_again" }, 409);
       throw err;
     }
-    await wires.send({ id: wire }, { board: next, revision: written.revision });
-    return answer({ match: body.match, wire, seat, board: next });
+    // It's stored, so it stands even when it can't be announced, such as once
+    // the wires' messages are spent: log that, and answer as for any other.
+    const { revision } = written;
+    await wires
+      .send({ id: wire }, { board: next, revision })
+      .catch((err) => console.error(err));
+    return answer({ match: body.match, wire, seat, board: next, revision });
   },
 };
